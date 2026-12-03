@@ -1,0 +1,39 @@
+Act as a senior Site Reliability Engineer (SRE) and observability architect. I need to instrument a web application with structured logging, Prometheus metrics, and automated alerting.
+
+
+
+The project must include:
+
+1. Web Service (Node.js/Express, Python FastAPI, or Go):
+
+   - Structured JSON Logging (using Winston, Pino, Loguru, or Zap):
+
+     \* Logs must include timestamp, level, method, path, status, and a unique correlation/request ID.
+
+   - Prometheus Metrics (/metrics endpoint):
+
+     \* HTTP request counter (total requests partitioned by method, route, status code).
+
+     \* HTTP request duration histogram (latency percentiles: p50, p95, p99).
+
+     \* Active requests gauge.
+
+   - Endpoints:
+
+     \* GET /api/fast: Returns 200 OK immediately.
+
+     \* GET /api/slow: Simulates high latency (e.g., 800ms sleep).
+
+     \* GET /api/error: Simulates intermittent 500 Internal Server Errors to test alert triggers.
+
+2. Monitoring & Alerting Infrastructure (Docker Compose):
+
+   - Prometheus instance configured to scrape the web app's /metrics endpoint every 5s.
+
+   - An alerting rule file (alerts.yml) defining an alert (e.g., 'HighErrorRate' if 5xx errors exceed 5% of traffic over 1 minute, or 'HighLatency' if p95 latency > 500ms).
+
+   - Grafana (optional, with a simple dashboard visualizing the RED metrics) or Alertmanager.
+
+
+
+Provide the application code, logger middleware, Prometheus scrape config, alerting rule YAML, and docker-compose.yml setup.

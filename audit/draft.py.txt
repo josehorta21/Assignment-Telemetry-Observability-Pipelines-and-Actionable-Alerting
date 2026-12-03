@@ -1,0 +1,10 @@
+# Initial scaffold excerpt preserved for the telemetry audit.
+from prometheus_client import Counter, Histogram
+
+requests = Counter("http_requests_total", "Completed requests", ["method", "route", "status_code"])
+duration = Histogram("http_request_duration_seconds", "Request duration", ["route"])
+
+def record(handler, status, elapsed):
+    route = handler.path
+    requests.labels(handler.command, route, str(status)).inc()
+    duration.labels(route).observe(elapsed)

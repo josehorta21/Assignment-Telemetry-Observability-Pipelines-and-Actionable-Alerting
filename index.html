@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request console</title>
+<style>
+:root { color-scheme:light; font: 17px/1.5 system-ui,sans-serif; color:#142b3b; background:#edf2f4 }
+main { max-width:48rem; margin:8vh auto; padding:2rem; background:white; border-top:5px solid #13665c }
+h1 { font-size:clamp(2rem,6vw,3rem); margin:0 } nav, .actions { display:flex; flex-wrap:wrap; gap:.8rem; margin:1.25rem 0 }
+button { background:#14594f; color:white; padding:.65rem 1rem; border:0; font:inherit; cursor:pointer; border-radius:5px }
+a { color:#124c70 } output { display:block; background:#eef5f3; padding:1rem; min-height:3rem; overflow-wrap:anywhere; white-space:pre-line }
+</style>
+<main>
+<h1>Request console</h1>
+<p>Open the Network tab, then send a request. Match its request ID to the application log.</p>
+<div class="actions">
+<button data-path="/api/fast">Fast request</button>
+<button data-path="/api/slow">Slow request</button>
+<button data-path="/api/error?fail=1">Trigger HTTP 500</button>
+</div>
+<output aria-live="polite">Ready for a request.</output>
+<nav aria-label="Telemetry">
+<a href="/metrics" target="_blank">Metrics</a>
+<a href="http://localhost:9090/targets" target="_blank">Scrape targets</a>
+<a href="http://localhost:9090/alerts" target="_blank">Alert states</a>
+<a href="http://localhost:9093" target="_blank">Alertmanager</a>
+</nav>
+</main>
+<script>
+const output = document.querySelector("output");
+for (const button of document.querySelectorAll("button")) {
+  button.addEventListener("click", async () => {
+    const start = performance.now();
+    try {
+      const response = await fetch(button.dataset.path, {cache:"no-store"});
+      output.textContent = [
+        "GET " + button.dataset.path + "  →  HTTP " + response.status,
+        Math.round(performance.now() - start) + " ms",
+        "Request ID  " + response.headers.get("X-Request-ID")
+      ].join("\n");
+    } catch (error) {
+      output.textContent = error.message;
+    }
+  });
+}
+</script>
+</html>

@@ -1,0 +1,18 @@
+groups:
+  - name: user-experience
+    rules:
+      - alert: HighErrorRate
+        expr: |
+          (
+            sum by (job) (rate(http_requests_total{job="web",status_code=~"5.."}[1m]))
+            / sum by (job) (rate(http_requests_total{job="web"}[1m]))
+            > 0.05
+          )
+          and on (job)
+          (sum by (job) (increase(http_requests_total{job="web"}[1m])) >= 20)
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 5% of web requests are failing"
+          description: "Review ERROR logs and group failures by route. Use a correlationId to inspect the stack trace."
